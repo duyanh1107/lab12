@@ -1,100 +1,51 @@
-# Lab 12 — Complete Production Agent
+# Lab 12 - Complete Production Agent
 
-Kết hợp TẤT CẢ những gì đã học trong 1 project hoàn chỉnh.
+This folder combines the main Day 12 concepts into one production-style project.
 
-## Checklist Deliverable
+## Deliverable Checklist
 
-- [x] Dockerfile (multi-stage, < 500 MB)
-- [x] docker-compose.yml (agent + redis)
+- [x] Dockerfile (multi-stage)
+- [x] docker-compose.yml
 - [x] .dockerignore
-- [x] Health check endpoint (`GET /health`)
+- [x] Health endpoint (`GET /health`)
 - [x] Readiness endpoint (`GET /ready`)
-- [x] API Key authentication
+- [x] API key authentication
 - [x] Rate limiting
 - [x] Cost guard
-- [x] Config từ environment variables
+- [x] Config from environment variables
 - [x] Structured logging
 - [x] Graceful shutdown
-- [x] Public URL ready (Railway / Render config)
+- [x] Railway or Render deployment config
 
----
+## Structure
 
-## Cấu Trúc
-
-```
+```text
 06-lab-complete/
 ├── app/
-│   ├── main.py         # Entry point — kết hợp tất cả
-│   ├── config.py       # 12-factor config
-│   ├── auth.py         # API Key + JWT
-│   ├── rate_limiter.py # Rate limiting
-│   └── cost_guard.py   # Budget protection
-├── Dockerfile          # Multi-stage, production-ready
-├── docker-compose.yml  # Full stack
-├── railway.toml        # Deploy Railway
-├── render.yaml         # Deploy Render
-├── .env.example        # Template
+│   ├── main.py
+│   ├── config.py
+│   ├── auth.py
+│   ├── rate_limiter.py
+│   └── cost_guard.py
+├── utils/
+│   └── mock_llm.py
+├── Dockerfile
+├── docker-compose.yml
+├── railway.toml
+├── render.yaml
+├── .env.example
 ├── .dockerignore
 └── requirements.txt
 ```
 
----
-
-## Chạy Local
+## Local Run
 
 ```bash
-# 1. Setup
-cp .env.example .env
-
-# 2. Chạy với Docker Compose
+cp .env.example .env.local
 docker compose up
-
-# 3. Test
-curl http://localhost/health
-
-# 4. Lấy API key từ .env, test endpoint
-API_KEY=$(grep AGENT_API_KEY .env | cut -d= -f2)
-curl -H "X-API-Key: $API_KEY" \
-     -X POST http://localhost/ask \
-     -H "Content-Type: application/json" \
-     -d '{"question": "What is deployment?"}'
+curl http://localhost:8000/health
 ```
 
----
+## Deployment Note
 
-## Deploy Railway (< 5 phút)
-
-```bash
-# Cài Railway CLI
-npm i -g @railway/cli
-
-# Login và deploy
-railway login
-railway init
-railway variables set OPENAI_API_KEY=sk-...
-railway variables set AGENT_API_KEY=your-secret-key
-railway up
-
-# Nhận public URL!
-railway domain
-```
-
----
-
-## Deploy Render
-
-1. Push repo lên GitHub
-2. Render Dashboard → New → Blueprint
-3. Connect repo → Render đọc `render.yaml`
-4. Set secrets: `OPENAI_API_KEY`, `AGENT_API_KEY`
-5. Deploy → Nhận URL!
-
----
-
-## Kiểm Tra Production Readiness
-
-```bash
-python check_production_ready.py
-```
-
-Script này kiểm tra tất cả items trong checklist và báo cáo những gì còn thiếu.
+The repo structure and config files are ready for deployment. Actual Docker build, container verification, and cloud deployment were not executed from the current machine because it is a company-managed laptop that does not allow Docker Desktop installation or runtime use.
